@@ -265,11 +265,18 @@ function displayResults(countyData, industry, industryData) {
             headline = `<strong>${industryName}</strong> in ${countyName} peaked in <span class="peak-year">${peakYear}</span> `;
             headline += `with <strong>${maxValue.toLocaleString()}</strong> establishments.`;
         }
+    } else if (peakIndex === 0) {
+        // Highest count is the first year of data, so the true peak may be earlier
+        headline = `<strong>${industryName}</strong> in ${countyName} have declined since <span class="peak-year">${peakYear}</span>, the first year in this data. `;
+        headline += `${peakYear}: <strong>${maxValue.toLocaleString()}</strong> establishments. `;
+        headline += `${currentYear}: ${currentValue.toLocaleString()} `;
+        headline += `(<span class="change-negative">${changePercent}%</span>). `;
+        headline += `The peak may have come before ${peakYear}.`;
     } else {
         // Has peaked and declined
         headline = `<strong>${industryName}</strong> in ${countyName} peaked in <span class="peak-year">${peakYear}</span> `;
         headline += `with <strong>${maxValue.toLocaleString()}</strong> establishments. `;
-        headline += `Today: ${currentValue.toLocaleString()} `;
+        headline += `${currentYear}: ${currentValue.toLocaleString()} `;
         headline += `(<span class="change-negative">${changePercent}%</span>)`;
     }
 
@@ -343,7 +350,7 @@ function drawChart(years, values, peakIndex, industryName) {
             },
             scales: {
                 y: {
-                    beginAtZero: false,
+                    beginAtZero: true,
                     ticks: {
                         callback: function(value) {
                             return value.toLocaleString();
