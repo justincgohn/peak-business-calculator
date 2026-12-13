@@ -17,6 +17,7 @@ import { TOO_FEW } from "./measure.js";
 const isNum = (x) => typeof x === "number" && Number.isFinite(x);
 
 const FIRST_YEAR = 1998;
+const MIN_YEARS = 10;
 
 // "in 2009", "in 1998 or earlier", "in 2003, its first year in the data".
 export function peakPhrase(first, peakYear) {
@@ -63,7 +64,7 @@ export function nationalLede(label, years, counts, share) {
 // and `d` the result of derive(). `through` is the last year.
 export function countyHeadline(label, place, first, d, through = 2023) {
   if (!d || d.peak === 0 || !isNum(d.peak)) return `No establishments of this kind were counted here from ${first} to ${through}.`;
-  if (d.tooFew) return `${label} in ${place} are too few to call. The most counted in any year was ${d.peak}.`;
+  if (d.tooFew) return `${label} in ${place} never had more than ${d.peak} in a year. The counts here are too small to call a peak.`;
   if (d.fall <= 0) return `${label} in ${place} are still at their peak: ${format.count(d.latest)} in ${through}.`;
   const there = d.latest === 1 ? "was" : "were";
   const latest = d.latest === null ? "fewer than 3" : format.count(d.latest);
@@ -75,4 +76,11 @@ export function countyHeadline(label, place, first, d, through = 2023) {
 export function rankSentence(pct) {
   if (!isNum(pct)) return "";
   return `That fall is larger than in ${format.pct(pct)} of counties with at least ${TOO_FEW} at their peak.`;
+}
+
+// Why a county has no figures. `reason` is a value of meta.not_available.
+export function notAvailable(reason) {
+  if (reason === "connecticut") return "Connecticut changed its county units in 2022. Two years cannot show a peak.";
+  if (reason === "short_series") return `This area has fewer than ${MIN_YEARS} years of figures. That is too few to show a peak.`;
+  return "Figures are not available for this county.";
 }

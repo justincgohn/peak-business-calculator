@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { derive } from "../js/measure.js";
-import { peakPhrase, nationalLede, countyHeadline, rankSentence } from "../js/rules.js";
+import { peakPhrase, nationalLede, countyHeadline, rankSentence, notAvailable } from "../js/rules.js";
 
 const YEARS = Array.from({ length: 26 }, (_, i) => 1998 + i);
 const series = (peakAt, peak, last) => YEARS.map((y, i) => (i === peakAt ? peak : i === 25 ? last : Math.round(peak * 0.8)));
@@ -56,7 +56,7 @@ test("countyHeadline: fall, at peak, fewer than 3, too few, zero, late first yea
   const few = derive(1998, [4, 3, 2, 1]);
   assert.equal(
     countyHeadline("Book stores", "Loving County, TX", 1998, few),
-    "Book stores in Loving County, TX are too few to call. The most counted in any year was 4.",
+    "Book stores in Loving County, TX never had more than 4 in a year. The counts here are too small to call a peak.",
   );
   const zero = derive(1998, Array(26).fill(0));
   assert.equal(countyHeadline("Book stores", "Kalawao County, HI", 1998, zero), "No establishments of this kind were counted here from 1998 to 2023.");
@@ -74,4 +74,10 @@ test("countyHeadline never writes NaN, null or 0% fewer", () => {
 test("rankSentence", () => {
   assert.equal(rankSentence(64), "That fall is larger than in 64% of counties with at least 10 at their peak.");
   assert.equal(rankSentence(null), "");
+});
+
+test("notAvailable gives a reason for each kind", () => {
+  assert.equal(notAvailable("connecticut"), "Connecticut changed its county units in 2022. Two years cannot show a peak.");
+  assert.match(notAvailable("short_series"), /fewer than 10 years/);
+  assert.doesNotMatch(notAvailable("short_series") + notAvailable("other"), /undefined|null|—/);
 });

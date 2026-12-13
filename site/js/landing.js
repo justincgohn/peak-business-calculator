@@ -96,7 +96,7 @@ function list(title, rows, id, onSelect) {
     "div",
     { class: "rank-head", "aria-hidden": "true" },
     h("span", { class: "rank-head-name", text: "County" }),
-    h("span", { class: "rank-head-value", text: "Peak" }),
+    h("span", { class: "rank-head-value", text: "Peak year" }),
     h("span", { class: "rank-head-per", text: "Fall" }),
   );
   const items = rows.map((r, i) => {
