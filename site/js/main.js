@@ -5,7 +5,6 @@
 import { loadCore, loadType, shapes } from "./data.js";
 import * as map from "./map.js";
 import * as lineChart from "./charts/history.js";
-import { sourceLine } from "./cite.js";
 import { ledeFor, drawLists, mountSearch } from "./landing.js";
 import { derive } from "./measure.js";
 import * as detail from "./detail.js";
@@ -68,7 +67,7 @@ async function start() {
       } catch (err) {
         if (id !== detailId) return;
         box.hidden = false;
-        box.replaceChildren(Object.assign(document.createElement("p"), { className: "state-note", textContent: "The county detail did not load. Pick the county again, or reload the page." }));
+        box.replaceChildren(Object.assign(document.createElement("p"), { className: "state-note", role: "alert", textContent: "The county detail did not load. Pick the county again, or reload the page." }));
         console.error(err);
       }
     }
@@ -113,14 +112,14 @@ async function start() {
     function updateCite() {
       const fips = state.county;
       const name = fips ? labelFor({ name: meta.names[fips][0], state: meta.names[fips][1] }) : "United States";
-      $("cite-text").textContent = cite.line({ type: state.type, label: typeOf(state.type).label, fips, name, view: state.view });
+      $("cite-text").textContent = cite.line({ type: state.type, label: typeOf(state.type).label, fips, name, view: state.view }, meta);
     }
 
     const view = map.create($("map"), topo, { meta, onSelect: (fips) => onCounty(fips, { zoom: false }) });
     const search = mountSearch($("search-input"), { names: meta.names, aliases, onSelect: (fips) => onCounty(fips) });
 
     const typeOf = (slug) => meta.types.find((t) => t.slug === slug);
-    const source = sourceLine(meta, ["cbp"]);
+    const source = cite.sourceLine(meta, ["cbp"]);
 
     function drawNational(slug) {
       const t = typeOf(slug);
@@ -155,10 +154,12 @@ async function start() {
         $("view-decline").setAttribute("aria-pressed", String(state.view === "decline"));
         $("view-year").setAttribute("aria-pressed", String(state.view === "year"));
         updateCite();
+        status.setAttribute("role", "status");
         status.textContent = "";
         return true;
       } catch (err) {
         if (id !== drawId) return false;
+        status.setAttribute("role", "alert");
         status.textContent = "The data for that business type did not load. Choose it again, or reload the page.";
         console.error(err);
         return false;
@@ -184,7 +185,9 @@ async function start() {
       });
     }
     // Back and Forward: read the address, change what differs, write nothing.
+    let addressId = 0;
     async function applyAddress() {
+      const req = ++addressId;
       const next = urlState.parse(location.search, meta);
       const typeChanged = next.type !== state.type;
       const viewChanged = next.view !== state.view;
@@ -192,7 +195,8 @@ async function start() {
       state.view = next.view;
       select.value = state.type;
       let ok = true;
-      if (typeChanged || viewChanged) ok = await draw();
+      if (typeChanged || viewChanged) ok = (await draw()) === true;
+      if (req !== addressId) return;
       if (next.county !== state.county || (typeChanged && next.county)) {
         if (next.county) showCounty(next.county, ok);
         else clearCounty();
@@ -209,14 +213,16 @@ async function start() {
       if (ok) openDetail({ focus: false });
     }
 
+    addEventListener("popstate", applyAddress);
+
     // A county in the address is opened only after the type's data has drawn.
     const ok = await draw();
     if (state.county) showCounty(state.county, ok);
     replaceUrl();
     updateCite();
-    addEventListener("popstate", applyAddress);
     cite.mount({ textEl: $("cite-text"), copyButton: $("cite-copy"), printButton: $("print"), statusEl: $("cite-status") });
   } catch (err) {
+    status.setAttribute("role", "alert");
     status.textContent = "The data did not load. Reload the page to try again.";
     console.error(err);
   }

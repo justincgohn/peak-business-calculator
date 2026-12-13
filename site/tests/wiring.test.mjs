@@ -65,3 +65,18 @@ test("the too-few note uses meta.too_few like the rest", () => {
 test("no leftover task comment in the page", () => {
   assert.doesNotMatch(html, /Task \d/);
 });
+
+test("Back and Forward drop a stale request and never treat a dropped draw as success", () => {
+  assert.match(main, /\(await draw\(\)\) === true/);
+  const body = main.slice(main.indexOf("async function applyAddress"), main.indexOf("function showCounty"));
+  assert.match(body, /const req = \+\+addressId/);
+  assert.match(body, /if \(req !== addressId\) return;/);
+});
+
+test("popstate is registered before the first draw", () => {
+  assert.ok(main.indexOf('addEventListener("popstate"') < main.lastIndexOf("const ok = await draw()"));
+});
+
+test("load failures are announced as alerts", () => {
+  assert.ok([...main.matchAll(/role: "alert"|setAttribute\("role", "alert"\)/g)].length >= 3);
+});

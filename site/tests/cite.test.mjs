@@ -24,18 +24,18 @@ test("sourceLine ignores unknown keys and says nothing when none match", () => {
 });
 
 test("line cites a type and a county, and leaves defaults out of the link", () => {
-  const by = "By Justin C Gohn CRE MAI.";
+  const by = "County Business Patterns, data through 2023. By Justin C Gohn CRE MAI.";
   const url = "https://justincgohn.github.io/peak-business-calculator/";
   assert.equal(
-    cite.line({ type: "book-stores", label: "Book stores", fips: "42029", name: "Chester County, PA", view: "decline" }),
+    cite.line({ type: "book-stores", label: "Book stores", fips: "42029", name: "Chester County, PA", view: "decline" }, META),
     `Peak Business Calculator: Book stores, Chester County, PA. ${by} ${url}?type=book-stores&county=42029`,
   );
   assert.equal(
-    cite.line({ type: "book-stores", label: "Book stores", fips: "42029", name: "Chester County, PA", view: "year" }),
+    cite.line({ type: "book-stores", label: "Book stores", fips: "42029", name: "Chester County, PA", view: "year" }, META),
     `Peak Business Calculator: Book stores, Chester County, PA. ${by} ${url}?type=book-stores&county=42029&view=year`,
   );
   assert.equal(
-    cite.line({ type: "bank-branches", label: "Bank and credit union branches", name: "United States" }),
+    cite.line({ type: "bank-branches", label: "Bank and credit union branches", name: "United States" }, META),
     `Peak Business Calculator: Bank and credit union branches, United States. ${by} ${url}`,
   );
 });
@@ -50,7 +50,7 @@ test("the byline never names a firm", () => {
 test("line for the nation names the type and view in the link", () => {
   const url = "https://justincgohn.github.io/peak-business-calculator/";
   assert.equal(
-    cite.line({ type: "restaurants", label: "Restaurants", fips: null, name: "United States", view: "year" }),
-    `Peak Business Calculator: Restaurants, United States. By Justin C Gohn CRE MAI. ${url}?type=restaurants&view=year`,
+    cite.line({ type: "restaurants", label: "Restaurants", fips: null, name: "United States", view: "year" }, META),
+    `Peak Business Calculator: Restaurants, United States. County Business Patterns, data through 2023. By Justin C Gohn CRE MAI. ${url}?type=restaurants&view=year`,
   );
 });
