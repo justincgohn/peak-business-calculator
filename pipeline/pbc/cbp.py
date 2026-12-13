@@ -71,7 +71,8 @@ def parse_us(rows: list[list[str]]) -> int:
     """The single U.S. row's ESTAB."""
     col = _columns(rows, ("ESTAB", "us"))
     body = rows[1:]
-    if len(body) != 1 or body[0][col["us"]].strip() != "1":
+    # The us column reads "1" in recent years and "00" in early ones.
+    if len(body) != 1:
         raise DataError(f"expected one U.S. row, got {len(body)}")
     return _estab(body[0][col["ESTAB"]])
 

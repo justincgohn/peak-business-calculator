@@ -32,4 +32,22 @@ Brick marks at or near peak and the latest peak year. Slate marks the furthest f
 
 ## Confirmed cuts
 
-Not yet checked. Task 5 fills this section.
+Checked on the first full build, 2026-12-13, on counties with a peak of 10 or more. Counts are counties in each class, from the lowest class to the highest.
+
+Decline classes (At its peak, Near peak, Down 10 to 25, Down 25 to 50, Down over 50):
+
+| Type | Counties | Counts | Shares |
+|---|---|---|---|
+| Bank branches | 2,009 | 121, 263, 760, 800, 65 | 6.0%, 13.1%, 37.8%, 39.8%, 3.2% |
+| Book stores | 361 | 2, 0, 6, 88, 265 | 0.6%, 0.0%, 1.7%, 24.4%, 73.4% |
+| Restaurants | 2,794 | 976, 775, 614, 360, 69 | 34.9%, 27.7%, 22.0%, 12.9%, 2.5% |
+
+Peak-year classes (1998 or earlier, 1999 to 2005, 2006 to 2011, 2012 to 2017, 2018 to 2023):
+
+| Type | Counties | Counts | Shares |
+|---|---|---|---|
+| Bank branches | 2,009 | 169, 479, 801, 372, 188 | 8.4%, 23.8%, 39.9%, 18.5%, 9.4% |
+| Book stores | 361 | 94, 221, 41, 3, 2 | 26.0%, 61.2%, 11.4%, 0.8%, 0.6% |
+| Restaurants | 2,794 | 184, 433, 346, 375, 1,456 | 6.6%, 15.5%, 12.4%, 13.4%, 52.1% |
+
+Result. No peak-year class is extreme in two types, so those cuts stand. The decline class "Down over 50" is extreme in two types (restaurants 2.5%, book stores 73.4%), but in opposite directions. Moving the 50 cut up would fix restaurants and make book stores worse. Moving it down would do the reverse. The spread is a real difference between the types, not a bad cut. All cuts stay as set. A later change to the cuts is a new decision.

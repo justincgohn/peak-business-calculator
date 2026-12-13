@@ -14,7 +14,7 @@ The geography is Migration Flow Tool's county set. Shapes are its `counties.topo
 |---|---|
 | Miami-Dade FL 12025 in early files | Recoded to 12086 in every year. |
 | Connecticut: 8 counties through 2021, 9 planning regions from 2022 | Not available, with its own reason. Two years cannot show a peak. A note under the map says so. |
-| Broomfield CO 08014, first in the 2003 file | The series starts in its first year in the data. Written "since 2003". |
+| Broomfield CO 08014, first in the 2002 file | The series starts in its first year in the data. Written "since 2002". |
 | Alaska: 2008 splits, Petersburg in 2013, Wade Hampton 02270 renamed Kusilvak 02158 in 2015, Valdez-Cordova split about 2020 | A county with 10 or more years gets a series from its first year. Fewer than 10 years is not available. Old codes are on a named legacy list. 02270 is recoded to 02158. |
 | Shannon SD 46113 renamed Oglala Lakota 46102 | Recoded in every year. |
 | Clifton Forge VA 51560 (to 2001), Bedford city VA 51515 (to 2013) | Legacy codes, dropped. |
@@ -25,8 +25,26 @@ A legacy code is dropped. A legacy code seen after its last year fails the build
 
 A county needs 10 or more years in the series, or it is not available. The reasons are `short_series` and `connecticut`.
 
+## Legacy list after the first full build
+
+The first full build checked every code in every year. No new legacy codes turned up. Five of the planned last years were wrong and were corrected from the data.
+
+| Code | Name | Last year |
+|---|---|---|
+| 09001, 09003, 09005, 09007, 09009, 09011, 09013, 09015 | Connecticut counties | 2021 |
+| 51560 | Clifton Forge city, VA | 2001 |
+| 51515 | Bedford city, VA | 2016 |
+| 02201 | Prince of Wales-Outer Ketchikan Census Area, AK | 2011 |
+| 02232 | Skagway-Hoonah-Angoon Census Area, AK | 2011 |
+| 02280 | Wrangell-Petersburg Census Area, AK | 2011 |
+| 02261 | Valdez-Cordova Census Area, AK | 2021 |
+
+Territory rows (state codes 60, 66, 69, 72 and 78) appear in some years. The map has no territories, so the builder skips those rows. It does not skip any other state.
+
+Not available after the build, 12 counties: the nine Connecticut planning regions (`connecticut`), and 02063, 02066 and 48033 (`short_series`).
+
 ## Consequences
 
 - A new code change stops the build instead of dropping rows without notice.
 - The Connecticut map shows hatch, with a note.
-- A county with a late first year reads "since 2003" in the key figures, and a peak in that year reads "its first year in the data".
+- A county with a late first year reads "since 2002" in the key figures, and a peak in that year reads "its first year in the data".

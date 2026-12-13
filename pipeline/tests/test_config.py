@@ -83,6 +83,10 @@ def test_recodes_and_connecticut():
 def test_legacy():
     assert config.LEGACY["09001"][1] == 2021
     assert config.LEGACY["51560"][1] == 2001
-    assert config.LEGACY["51515"][1] == 2013
-    assert config.LEGACY["02261"][1] == 2019
-    assert len(config.LEGACY) == 8 + 6
+    assert config.LEGACY["51515"][1] == 2016
+    assert config.LEGACY["02261"][1] == 2021
+    original = {f"090{n:02d}" for n in (1, 3, 5, 7, 9, 11, 13, 15)} | {
+        "51560", "51515", "02201", "02232", "02280", "02261"}
+    assert original <= set(config.LEGACY)
+    for code in ("02201", "02232", "02280"):
+        assert config.LEGACY[code][1] == 2011

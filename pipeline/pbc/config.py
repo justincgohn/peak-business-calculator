@@ -103,6 +103,9 @@ TOO_FEW = 10  # a peak under this is too few to call
 LIST_FLOOR = 25  # ranked lists use a peak at or above this
 MIN_YEARS = 10  # a county needs this many years in the series
 
+# Territory rows appear in some years; the map covers states and DC only.
+EXCLUDED_STATES = ("60", "66", "69", "72", "78")
+
 # Codes that changed name or number. Rows landing on one code are summed.
 RECODES = {"12025": "12086", "02270": "02158", "46113": "46102"}
 
@@ -121,9 +124,9 @@ LEGACY: dict[str, tuple[str, int]] = {
     "09013": ("Tolland County, CT", 2021),
     "09015": ("Windham County, CT", 2021),
     "51560": ("Clifton Forge city, VA", 2001),
-    "51515": ("Bedford city, VA", 2013),
-    "02201": ("Prince of Wales-Outer Ketchikan Census Area, AK", 2007),
-    "02232": ("Skagway-Hoonah-Angoon Census Area, AK", 2007),
-    "02280": ("Wrangell-Petersburg Census Area, AK", 2007),
-    "02261": ("Valdez-Cordova Census Area, AK", 2019),
+    "51515": ("Bedford city, VA", 2016),
+    "02201": ("Prince of Wales-Outer Ketchikan Census Area, AK", 2011),
+    "02232": ("Skagway-Hoonah-Angoon Census Area, AK", 2011),
+    "02280": ("Wrangell-Petersburg Census Area, AK", 2011),
+    "02261": ("Valdez-Cordova Census Area, AK", 2021),
 }

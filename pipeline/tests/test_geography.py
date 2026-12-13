@@ -16,9 +16,9 @@ def test_recodes():
 
 
 def test_legacy_dropped_then_fails():
-    assert geography.resolve("51515", 2013) is None
+    assert geography.resolve("51515", 2016) is None
     with pytest.raises(geography.UnknownCounty):
-        geography.resolve("51515", 2014)
+        geography.resolve("51515", 2017)
 
 
 def test_unknown_fails():
