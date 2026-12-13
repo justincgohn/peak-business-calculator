@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/print.css" media="print">
   <script src="vendor/d3.v7.9.0.min.js" defer></script>
   <script src="vendor/topojson-client.v3.1.0.min.js" defer></script>
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -37,6 +38,28 @@
     <main id="main" tabindex="-1">
       <p class="lede" id="lede" aria-live="polite"></p>
       <p class="load-status" id="load-status" role="status">Loading the data.</p>
+
+      <div class="picker no-print">
+        <div class="picker-field">
+          <label class="field-label" for="type-select">Kind of business</label>
+          <select id="type-select"></select>
+        </div>
+        <div class="toggle" role="group" aria-label="Map view">
+          <button type="button" class="toggle-button" id="view-decline" aria-pressed="true">Decline from the peak</button>
+          <button type="button" class="toggle-button" id="view-year" aria-pressed="false">Year of the peak</button>
+        </div>
+      </div>
+
+      <section class="exhibit" aria-labelledby="map-title">
+        <h2 class="exhibit-title" id="map-title">How far below its peak, by county</h2>
+        <div id="map"></div>
+        <p class="map-note">Connecticut is not available: its county units changed in 2022.</p>
+        <p class="source-line">Source: U.S. Census Bureau, County Business Patterns, 1998 to 2023.</p>
+      </section>
+
+      <!-- Mount points for Tasks 8 and 9: ranked lists, county search, county detail. -->
+      <div id="lists"></div>
+      <div id="search"></div>
 
       <section class="exhibit" id="detail" hidden></section>
 
