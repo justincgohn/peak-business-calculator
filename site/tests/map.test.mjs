@@ -97,3 +97,8 @@ test("fillStyle maps a class to the right css class", () => {
   assert.equal(map.cssClass("few", "year"), "cls-few");
   assert.equal(map.cssClass("na", "year"), "na");
 });
+
+test("scaleTitleFor takes the last year from meta", () => {
+  assert.equal(map.scaleTitleFor("decline", { data_through: 2024 }), "How far below its peak, 2024 against the highest year");
+  assert.equal(map.scaleTitleFor("year", M), "Year of the peak");
+});

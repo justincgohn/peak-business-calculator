@@ -1260,3 +1260,188 @@ svg text {
   color: var(--ink-muted);
   max-width: var(--measure);
 }
+
+/* ---------- Search ---------- */
+
+.picker input[type="text"] {
+  box-sizing: border-box;
+  min-height: 2.5rem;
+  width: 100%;
+  padding: var(--space-1) var(--space-3);
+  font-family: var(--sans);
+  font-size: var(--step-0);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+}
+
+.search {
+  flex: 1 1 16rem;
+  max-width: 24rem;
+}
+
+.search-wrap {
+  position: relative;
+}
+
+.search-popup {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  margin-top: -1px;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: 0 0 2px 2px;
+  font-family: var(--sans);
+  font-size: var(--step--1);
+}
+
+.search-popup[hidden],
+.search-results[hidden],
+.search-note[hidden] {
+  display: none;
+}
+
+.search-results {
+  max-height: min(22rem, 60vh);
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-option {
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  line-height: 1.35;
+}
+
+.search-option + .search-option {
+  border-top: 1px solid var(--rule);
+}
+
+.search-option:hover,
+.search-option[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.search-note {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--ink-muted);
+  border-top: 1px solid var(--rule);
+}
+
+/* ---------- Ranked lists ---------- */
+
+.rank-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-5) var(--space-6);
+}
+
+.rank-title {
+  font-family: var(--sans);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin: 0 0 var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--ink);
+}
+
+.rank-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rank-list li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.rank-row,
+.rank-head {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) clamp(3rem, 14%, 5rem) 3rem 4.25rem;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.rank-row {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: var(--space-1) 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--step--1);
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rank-row:hover .rank-name {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.rank-num { color: var(--ink-muted); }
+.rank-value { text-align: right; }
+.rank-per { text-align: right; color: var(--ink-muted); }
+
+.rank-bar {
+  position: relative;
+  display: block;
+  height: 0.625rem;
+  background: var(--few);
+}
+
+.rank-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.rank-bar-fill.fall { background: var(--fall-2); }
+
+.rank-head {
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--ink);
+  font-family: var(--sans);
+  font-size: var(--step--2);
+  color: var(--ink-muted);
+}
+
+.rank-head-name { grid-column: 2 / 4; }
+.rank-head-value,
+.rank-head-per { text-align: right; }
+
+@media (max-width: 30rem) {
+  .rank-row,
+  .rank-head {
+    grid-template-columns: 1.25rem minmax(0, 1fr) 2rem 2.75rem 3.75rem;
+    gap: var(--space-1);
+  }
+}
+
+/* ---------- National and county count chart ---------- */
+
+.chart .history-line { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+.chart .history-line.s0 { stroke: var(--accent); }
+.chart .history-line.s1 { stroke: var(--compare); stroke-dasharray: 5 3; }
+.chart .history-lone.s0 { fill: var(--accent); }
+.chart .history-lone.s1 { fill: var(--compare); }
+.chart .history-peak { fill: var(--accent); stroke: var(--paper); stroke-width: 1.5; }
+.chart .history-band { fill: var(--few); stroke: var(--ink-faint); stroke-width: 0.75; }
+.chart .history-remote { stroke: var(--ink-faint); stroke-dasharray: 2 3; }
+.chart .history-end.s0 { fill: var(--accent); }
+.chart .history-end.s1 { fill: var(--compare); }

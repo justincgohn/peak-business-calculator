@@ -44,6 +44,10 @@
           <label class="field-label" for="type-select">Kind of business</label>
           <select id="type-select"></select>
         </div>
+        <div class="search picker-field" id="search">
+          <label class="field-label" for="search-input">Search a county</label>
+          <input type="text" id="search-input" autocomplete="off" spellcheck="false" placeholder="County or city, such as Chester">
+        </div>
         <div class="toggle" role="group" aria-label="Map view">
           <button type="button" class="toggle-button" id="view-decline" aria-pressed="true">Decline from the peak</button>
           <button type="button" class="toggle-button" id="view-year" aria-pressed="false">Year of the peak</button>
@@ -57,9 +61,15 @@
         <p class="source-line">Source: U.S. Census Bureau, County Business Patterns, 1998 to 2023.</p>
       </section>
 
-      <!-- Mount points for Tasks 8 and 9: ranked lists, county search, county detail. -->
-      <div id="lists"></div>
-      <div id="search"></div>
+      <section class="exhibit" aria-labelledby="national-title">
+        <h2 class="exhibit-title" id="national-title">U.S. count, 1998 to 2023</h2>
+        <div id="national-chart" class="chart-box"></div>
+        <p class="source-line" id="national-source"></p>
+      </section>
+
+      <section class="exhibit rank-exhibit" id="lists" aria-labelledby="lists-title"></section>
+
+      <!-- Mount point for Task 9: the county detail. -->
 
       <section class="exhibit" id="detail" hidden></section>
 

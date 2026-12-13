@@ -93,10 +93,11 @@ function h(tag, attrs = {}, ...children) {
   return node;
 }
 
-const SCALE_TITLES = {
-  decline: "How far below its peak, 2023 against the highest year",
-  year: "Year of the peak",
-};
+// The scale title for a view. The last year comes from meta.data_through.
+export function scaleTitleFor(view, meta) {
+  if (view === "year") return "Year of the peak";
+  return `How far below its peak, ${meta.data_through} against the highest year`;
+}
 
 // Draw the map in `el`. `shapes` is counties.topo.json. Options:
 //   meta                  meta.json
@@ -200,15 +201,15 @@ export function create(el, shapes, opts) {
     });
     const entries = scaleEntries(view);
     const parts = entries.map((e) => `${tally[e.cls]} ${e.label.toLowerCase()}`);
-    svg.attr("aria-label", `Map of ${features.length} counties, ${typeLabel.toLowerCase()}. ${SCALE_TITLES[view]}. ${parts.join(", ")}.`);
-    scaleTitle.textContent = SCALE_TITLES[view];
+    svg.attr("aria-label", `Map of ${features.length} counties, ${typeLabel.toLowerCase()}. ${scaleTitleFor(view, meta)}. ${parts.join(", ")}.`);
+    scaleTitle.textContent = scaleTitleFor(view, meta);
     classList.replaceChildren(
       ...entries.slice(0, 5).map((e) => {
         const bar = h("span", { class: `map-class-bar ${cssClass(e.cls, view).replace("cls-", "bar-")}`, "aria-hidden": "true" });
         return h("li", { class: "map-class" }, bar, h("span", { class: "map-class-name", text: e.label }));
       }),
     );
-    classList.setAttribute("aria-label", SCALE_TITLES[view]);
+    classList.setAttribute("aria-label", scaleTitleFor(view, meta));
     keys.replaceChildren(
       h("li", { class: "map-key" }, h("span", { class: "swatch few", "aria-hidden": "true" }), TOO_FEW_LABEL),
       h("li", { class: "map-key" }, h("span", { class: "swatch na", "aria-hidden": "true" }), NA_LABEL),

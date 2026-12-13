@@ -1,0 +1,78 @@
+// Rule-written sentences. Every number in a sentence comes from measure.js
+// through format.js, so a sentence and the figures beside it always agree.
+//
+// Rules:
+//   A peak in the first year of a series that starts in 1998 reads "in 1998
+//   or earlier". A peak in the first year of a later series reads "in 2003,
+//   its first year in the data". Any other peak reads "in 2009".
+//   A fall is written by format.pct. A fall that rounds to 0 but is above 0
+//   is "less than 1%". A series at its peak never reads "0% fewer".
+//   When the latest count is "fewer than 3" the fall is a lower bound and the
+//   sentence says "at least".
+//   A series with a peak of 0 has no peak year. A peak under 10 is too few to call.
+
+import * as format from "./format.js";
+import { TOO_FEW } from "./measure.js";
+
+const isNum = (x) => typeof x === "number" && Number.isFinite(x);
+
+const FIRST_YEAR = 1998;
+
+// "in 2009", "in 1998 or earlier", "in 2003, its first year in the data".
+export function peakPhrase(first, peakYear) {
+  if (peakYear === first) {
+    return first <= FIRST_YEAR ? `in ${peakYear} or earlier` : `in ${peakYear}, its first year in the data`;
+  }
+  return `in ${peakYear}`;
+}
+
+// The phrase followed by " at 52": a phrase that ends in a clause gets a comma.
+const closed = (phrase) => (phrase.endsWith("data") ? `${phrase},` : phrase);
+
+// The national lede. `years` and `counts` run side by side; a zero or null
+// count is missing. `share` is a whole percent: the share of counties with at
+// least 10 at their peak whose latest count is below it, or null.
+export function nationalLede(label, years, counts, share) {
+  let peak = 0;
+  let peakYear = null;
+  let latest = null;
+  let latestYear = null;
+  let first = null;
+  counts.forEach((v, i) => {
+    if (!isNum(v) || v <= 0) return;
+    if (first === null) first = years[i];
+    if (v > peak) {
+      peak = v;
+      peakYear = years[i];
+    }
+    latest = v;
+    latestYear = years[i];
+  });
+  if (peakYear === null) return `Figures for ${label} are not available.`;
+  if (latest >= peak) return `${label} in the U.S. are still at their peak: ${format.count(latest)} in ${latestYear}.`;
+  const fall = ((peak - latest) * 100) / peak;
+  const parts = [
+    `${label} in the U.S. peaked ${closed(peakPhrase(first, peakYear))} at ${format.count(peak)}.`,
+    `In ${latestYear} there were ${format.count(latest)}, ${format.pct(fall)} fewer.`,
+  ];
+  if (isNum(share)) parts.push(`In ${format.pct(share)} of counties with at least ${TOO_FEW} at their peak, the count is below it.`);
+  return parts.join(" ");
+}
+
+// The first sentence of a county's detail. `first` is the county's first year
+// and `d` the result of derive(). `through` is the last year.
+export function countyHeadline(label, place, first, d, through = 2023) {
+  if (!d || d.peak === 0 || !isNum(d.peak)) return `No establishments of this kind were counted here from ${first} to ${through}.`;
+  if (d.tooFew) return `${label} in ${place} are too few to call. The most counted in any year was ${d.peak}.`;
+  if (d.fall <= 0) return `${label} in ${place} are still at their peak: ${format.count(d.latest)} in ${through}.`;
+  const there = d.latest === 1 ? "was" : "were";
+  const latest = d.latest === null ? "fewer than 3" : format.count(d.latest);
+  const fewer = `${d.atLeast ? "at least " : ""}${format.pct(d.fall)} fewer`;
+  return `${label} in ${place} peaked ${closed(peakPhrase(first, d.peakYear))} at ${format.count(d.peak)}. In ${through} there ${there} ${latest}, ${fewer}.`;
+}
+
+// The rank sentence. pct is a whole percent from measure.rank(), or null.
+export function rankSentence(pct) {
+  if (!isNum(pct)) return "";
+  return `That fall is larger than in ${format.pct(pct)} of counties with at least ${TOO_FEW} at their peak.`;
+}
