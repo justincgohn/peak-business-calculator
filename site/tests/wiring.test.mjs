@@ -1,0 +1,67 @@
+// How main.js, state.js, cite.js and detail.js fit together. main.js needs a
+// DOM, so these checks read the source. The live behavior is checked in a
+// browser (Task 10 report).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+const main = read("js/main.js");
+const detail = read("js/detail.js");
+const html = read("index.html");
+
+test("main reads and writes the address only through state.js", () => {
+  assert.match(main, /urlState\.parse\(location\.search, meta\)/);
+  assert.match(main, /urlState\.toSearch\(state, meta\)/);
+  assert.doesNotMatch(main, /URLSearchParams/);
+});
+
+test("user actions push history and the first load replaces it", () => {
+  assert.match(main, /history\.pushState\(null, "", urlState\.urlFor\(location, query\(\)\)\)/);
+  assert.match(main, /history\.replaceState\(null, "", urlState\.urlFor\(location, query\(\)\)\)/);
+  for (const fn of ["onCounty", "closeCounty", "changeType"]) {
+    const start = main.indexOf(`function ${fn}(`);
+    assert.ok(start > 0, fn);
+    assert.match(main.slice(start, start + 700), /pushUrl\(\)/, fn);
+  }
+  assert.match(main, /state\.view = v;\s*pushUrl\(\);/);
+});
+
+test("Back and Forward read the address and write nothing", () => {
+  assert.match(main, /addEventListener\("popstate", applyAddress\)/);
+  const body = main.slice(main.indexOf("async function applyAddress"), main.indexOf("function showCounty"));
+  assert.doesNotMatch(body, /pushUrl|replaceUrl|history\./);
+});
+
+test("the picker, view switch, search and map select are wired", () => {
+  assert.match(main, /select\.addEventListener\("change"/);
+  assert.match(main, /\$\(`view-\$\{v\}`\)\.addEventListener\("click"/);
+  assert.match(main, /mountSearch\(/);
+  assert.match(main, /map\.create\(/);
+  assert.match(main, /onSelect: \(fips\) => onCounty\(fips, \{ zoom: false \}\)/);
+});
+
+test("the citation is refreshed on every change and mounted once", () => {
+  assert.match(main, /cite\.line\(/);
+  assert.equal([...main.matchAll(/cite\.mount\(/g)].length, 1);
+  assert.ok([...main.matchAll(/updateCite\(\)/g)].length >= 5);
+});
+
+test("Close sends focus to the search box; a table row click keeps focus on the new row", () => {
+  const body = main.slice(main.indexOf("function closeCounty"), main.indexOf("// History:"));
+  assert.match(body, /search\.input\.focus\(\)/);
+  assert.match(main, /onType: \(slug\) => changeType\(slug, \{ focusRow: true \}\)/);
+  assert.match(main, /\.type-table \[aria-current\]/);
+});
+
+test("the current type's load failure is not swallowed in the detail", () => {
+  assert.match(main, /s === state\.type \? loadType\(s\) : loadType\(s\)\.catch\(\(\) => null\)/);
+});
+
+test("the too-few note uses meta.too_few like the rest", () => {
+  assert.doesNotMatch(detail, /\$\{TOO_FEW\}/);
+});
+
+test("no leftover task comment in the page", () => {
+  assert.doesNotMatch(html, /Task \d/);
+});

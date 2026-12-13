@@ -246,7 +246,7 @@ export function render(el, ctx) {
   if (s.available && !s.zero) {
     const rankX = exhibit("detail-rank", "Where it ranks", "", source);
     if (s.tooFew) {
-      rankX.section.append(h("p", { class: "state-note", text: `Counties with fewer than ${TOO_FEW} at their peak are not ranked.` }), rankX.source);
+      rankX.section.append(h("p", { class: "state-note", text: `Counties with fewer than ${meta.too_few ?? TOO_FEW} at their peak are not ranked.` }), rankX.source);
     } else {
       const values = strip.rankValues(typeData, meta.too_few ?? TOO_FEW);
       const fall = values.get(fips);

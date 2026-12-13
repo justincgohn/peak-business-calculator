@@ -9,8 +9,10 @@ import { sourceLine } from "./cite.js";
 import { ledeFor, drawLists, mountSearch } from "./landing.js";
 import { derive } from "./measure.js";
 import * as detail from "./detail.js";
+import * as cite from "./cite.js";
+import * as urlState from "./state.js";
+import { labelFor } from "./search.js";
 
-const DEFAULT_TYPE = "bank-branches";
 const TITLES = {
   decline: "How far below its peak, by county",
   year: "Year of the peak, by county",
@@ -18,33 +20,13 @@ const TITLES = {
 
 const $ = (id) => document.getElementById(id);
 
-function readUrl(slugs, names) {
-  const q = new URLSearchParams(location.search);
-  const county = Object.hasOwn(names, q.get("county")) ? q.get("county") : null;
-  const type = slugs.includes(q.get("type")) ? q.get("type") : DEFAULT_TYPE;
-  const view = q.get("view") === "year" ? "year" : "decline";
-  return { type, view, county };
-}
-
-function writeUrl(state) {
-  const q = new URLSearchParams(location.search);
-  if (state.type === DEFAULT_TYPE) q.delete("type");
-  else q.set("type", state.type);
-  if (state.view === "decline") q.delete("view");
-  else q.set("view", state.view);
-  if (state.county) q.set("county", state.county);
-  else q.delete("county");
-  const text = q.toString();
-  history.replaceState(null, "", text ? `?${text}` : location.pathname);
-}
-
 async function start() {
   const status = $("load-status");
   try {
     const { meta, national, aliases } = await loadCore();
     const topo = await shapes();
     const slugs = meta.types.map((t) => t.slug);
-    const state = readUrl(slugs, meta.names);
+    const state = urlState.parse(location.search, meta);
     const select = $("type-select");
     select.replaceChildren(
       ...meta.types.map((t) => Object.assign(document.createElement("option"), { value: t.slug, textContent: t.label })),
@@ -54,13 +36,15 @@ async function start() {
     // The detail needs every type's counties for its table. They load once
     // each, only when a county is opened. A newer open drops an older one.
     let detailId = 0;
-    async function openDetail({ focus = true } = {}) {
+    async function openDetail({ focus = true, focusRow = false } = {}) {
       const id = ++detailId;
       const fips = state.county;
       if (!fips) return;
       const box = $("detail");
       try {
-        const loaded = await Promise.all(slugs.map((s) => loadType(s).catch(() => null)));
+        // The current type must load, or the failure reaches the catch below.
+        // Another type that fails leaves a blank row in the table.
+        const loaded = await Promise.all(slugs.map((s) => (s === state.type ? loadType(s) : loadType(s).catch(() => null))));
         if (id !== detailId || state.county !== fips) return;
         const allTypes = Object.fromEntries(slugs.map((s, i) => [s, loaded[i]]));
         const heading = detail.render(box, {
@@ -70,13 +54,16 @@ async function start() {
           national,
           typeData: allTypes[state.type],
           allTypes,
-          onType: (slug) => changeType(slug),
+          onType: (slug) => changeType(slug, { focusRow: true }),
           onClose: () => closeCounty(),
         });
         if (focus) {
           heading.focus({ preventScroll: true });
           const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
           box.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+        } else if (focusRow) {
+          const row = box.querySelector(".type-table [aria-current]");
+          if (row) row.focus({ preventScroll: true });
         }
       } catch (err) {
         if (id !== detailId) return;
@@ -92,17 +79,41 @@ async function start() {
       state.county = fips;
       view.select(fips);
       if (zoom) view.zoomTo(fips);
-      writeUrl(state);
+      pushUrl();
+      updateCite();
       openDetail();
     }
 
-    function closeCounty() {
+    // Show no county. Used by Close and by Back to an address with no county.
+    function clearCounty() {
       detailId += 1;
       state.county = null;
       view.select(null);
       detail.clear($("detail"));
       search.setValue("");
-      writeUrl(state);
+      updateCite();
+    }
+
+    function closeCounty() {
+      clearCounty();
+      pushUrl();
+      search.input.focus();
+    }
+
+    // History: a user action adds an entry, the first load and a bad address
+    // replace the entry, and Back and Forward write nothing.
+    const query = () => urlState.toSearch(state, meta);
+    function pushUrl() {
+      if (query() !== location.search) history.pushState(null, "", urlState.urlFor(location, query()));
+    }
+    function replaceUrl() {
+      if (query() !== location.search) history.replaceState(null, "", urlState.urlFor(location, query()));
+    }
+
+    function updateCite() {
+      const fips = state.county;
+      const name = fips ? labelFor({ name: meta.names[fips][0], state: meta.names[fips][1] }) : "United States";
+      $("cite-text").textContent = cite.line({ type: state.type, label: typeOf(state.type).label, fips, name, view: state.view });
     }
 
     const view = map.create($("map"), topo, { meta, onSelect: (fips) => onCounty(fips, { zoom: false }) });
@@ -138,12 +149,12 @@ async function start() {
         if (id !== drawId) return;
         view.render(typeData, state.view, typeOf(state.type).label);
         $("map-title").textContent = TITLES[state.view];
-        $("view-decline").setAttribute("aria-pressed", String(state.view === "decline"));
-        $("view-year").setAttribute("aria-pressed", String(state.view === "year"));
         $("lede").textContent = ledeFor(meta, national, typeData, state.type);
         drawNational(state.type);
         drawLists($("lists"), { typeData, meta, source, onSelect: (fips) => onCounty(fips) });
-        writeUrl(state);
+        $("view-decline").setAttribute("aria-pressed", String(state.view === "decline"));
+        $("view-year").setAttribute("aria-pressed", String(state.view === "year"));
+        updateCite();
         status.textContent = "";
         return true;
       } catch (err) {
@@ -155,29 +166,56 @@ async function start() {
       return false;
     }
 
-    async function changeType(slug) {
+    async function changeType(slug, { focusRow = false } = {}) {
+      if (slug === state.type) return;
       state.type = slug;
       select.value = slug;
+      pushUrl();
       const ok = await draw();
-      if (ok && state.county) openDetail({ focus: false });
+      if (ok && state.county) openDetail({ focus: false, focusRow });
     }
     select.addEventListener("change", () => changeType(select.value));
     for (const v of ["decline", "year"]) {
       $(`view-${v}`).addEventListener("click", () => {
         if (state.view === v) return;
         state.view = v;
+        pushUrl();
         draw();
       });
     }
+    // Back and Forward: read the address, change what differs, write nothing.
+    async function applyAddress() {
+      const next = urlState.parse(location.search, meta);
+      const typeChanged = next.type !== state.type;
+      const viewChanged = next.view !== state.view;
+      state.type = next.type;
+      state.view = next.view;
+      select.value = state.type;
+      let ok = true;
+      if (typeChanged || viewChanged) ok = await draw();
+      if (next.county !== state.county || (typeChanged && next.county)) {
+        if (next.county) showCounty(next.county, ok);
+        else clearCounty();
+      }
+      updateCite();
+    }
+
+    function showCounty(fips, ok = true) {
+      state.county = fips;
+      view.select(fips);
+      view.zoomTo(fips);
+      const [name, st] = meta.names[fips];
+      search.setValue(`${name}, ${st}`);
+      if (ok) openDetail({ focus: false });
+    }
+
     // A county in the address is opened only after the type's data has drawn.
     const ok = await draw();
-    if (ok && state.county) {
-      view.select(state.county);
-      view.zoomTo(state.county);
-      const [name, st] = meta.names[state.county];
-      search.setValue(`${name}, ${st}`);
-      openDetail({ focus: false });
-    }
+    if (state.county) showCounty(state.county, ok);
+    replaceUrl();
+    updateCite();
+    addEventListener("popstate", applyAddress);
+    cite.mount({ textEl: $("cite-text"), copyButton: $("cite-copy"), printButton: $("print"), statusEl: $("cite-status") });
   } catch (err) {
     status.textContent = "The data did not load. Reload the page to try again.";
     console.error(err);

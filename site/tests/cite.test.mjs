@@ -46,3 +46,11 @@ test("the byline never names a firm", () => {
   assert.equal(cite.BYLINE, "Justin C Gohn CRE MAI");
   assert.equal(cite.BYLINE_URL, "https://justingohn.com");
 });
+
+test("line for the nation names the type and view in the link", () => {
+  const url = "https://justincgohn.github.io/peak-business-calculator/";
+  assert.equal(
+    cite.line({ type: "restaurants", label: "Restaurants", fips: null, name: "United States", view: "year" }),
+    `Peak Business Calculator: Restaurants, United States. By Justin C Gohn CRE MAI. ${url}?type=restaurants&view=year`,
+  );
+});
