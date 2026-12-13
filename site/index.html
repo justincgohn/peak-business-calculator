@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Peak Business Calculator</title>
+  <meta name="description" content="When did each kind of local business peak, and how far below it is it now? County Business Patterns establishment counts for 13 business types and every U.S. county, 1998 to 2023.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16150f" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="vendor/fonts/SourceSerif4-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+  <script src="vendor/d3.v7.9.0.min.js" defer></script>
+  <script src="vendor/topojson-client.v3.1.0.min.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="page">
+    <p class="topline">
+      <a class="topline-author" href="https://justingohn.com">Justin C Gohn CRE MAI</a>
+      <span class="topline-sep" aria-hidden="true">·</span>
+      <a href="https://justingohn.com/builds.html">Builds</a>
+    </p>
+
+    <header class="masthead">
+      <div class="masthead-inner">
+        <div>
+          <h1 class="wordmark"><a href="./">Peak Business Calculator</a></h1>
+          <p class="dek">When did each kind of local business peak, and how far below it is it now?</p>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <p class="lede" id="lede" aria-live="polite"></p>
+      <p class="load-status" id="load-status" role="status">Loading the data.</p>
+
+      <section class="exhibit" id="detail" hidden></section>
+
+      <section class="exhibit cite-box" aria-labelledby="cite-title">
+        <h2 class="exhibit-title" id="cite-title">Cite this view</h2>
+        <p class="cite-text" id="cite-text"></p>
+        <div class="cite-actions no-print">
+          <button type="button" class="button" id="cite-copy">Copy citation</button>
+          <button type="button" class="button" id="print">Print or save as PDF</button>
+          <span class="cite-status" id="cite-status" role="status"></span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="byline">By <a href="https://justingohn.com">Justin C Gohn CRE MAI</a></p>
+      <p><a href="methodology.html">How the numbers are made</a></p>
+      <p>Code and documentation: <a href="https://github.com/justincgohn/peak-business-calculator">github.com/justincgohn/peak-business-calculator</a></p>
+      <p id="data-date">Census data through 2023.</p>
+    </footer>
+  </div>
+</body>
+</html>
