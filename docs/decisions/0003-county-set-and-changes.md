@@ -17,7 +17,7 @@ The geography is Migration Flow Tool's county set. Shapes are its `counties.topo
 | Broomfield CO 08014, first in the 2002 file | The series starts in its first year in the data. Written "since 2002". |
 | Alaska: 2008 splits, Petersburg in 2013, Wade Hampton 02270 renamed Kusilvak 02158 in 2015, Valdez-Cordova split about 2020 | A county with 10 or more years gets a series from its first year. Fewer than 10 years is not available. Old codes are on a named legacy list. 02270 is recoded to 02158. |
 | Shannon SD 46113 renamed Oglala Lakota 46102 | Recoded in every year. |
-| Clifton Forge VA 51560 (to 2001), Bedford city VA 51515 (to 2013) | Legacy codes, dropped. |
+| Clifton Forge VA 51560 (to 2001), Bedford city VA 51515 (to 2016) | Legacy codes, dropped. |
 
 A county exists in a year when it has a row for any code in that year's calls. Its first year is the first year it exists. A county in the shape set that never exists gets zeros from 1998. Rows that land on one code after a recode are summed. County code 999 is statewide and is skipped. The exception is the District of Columbia (added 2026-12-13, final review). DC is its own only county, and the 1998 to 2003 files list it only as 11999. The reader maps 11999 to 11001, so the DC series starts in 1998 instead of 2004.
 

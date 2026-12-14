@@ -6,8 +6,6 @@ Live: https://justincgohn.github.io/peak-business-calculator/
 
 The map has two views: how far each county is below its peak, and the year of the peak. Pick a county to see its count over time, how it compares with the U.S., every business type in that county, and where it ranks. Method and limits are on the [methodology page](site/methodology.html) and in [docs/methodology.md](docs/methodology.md).
 
-This is a rebuild on branch `redesign`. The live site stays the old build until the branch is merged.
-
 ## Layout
 
 - `pipeline/pbc/`: the offline Python pipeline. It calls the Census Data API, applies the code concordance, the 2017 small-cell rule and the county changes, and writes `site/data/`. Standard library only.
