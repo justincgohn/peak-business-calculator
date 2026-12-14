@@ -22,9 +22,23 @@ test("topLists leaves out peaks under 25 and breaks ties by FIPS", () => {
   assert.ok(!fell.some((r) => r.fips === "42005") && !held.some((r) => r.fips === "42005"));
 });
 
-test("held: smallest fall first, then larger peak first", () => {
+test("held: smallest fall first, then larger peak first, only falls of 10 or less", () => {
   const { held } = topLists(fake, meta, 10);
-  assert.deepEqual(held.map((r) => r.fips), ["42007", "42009", "42001", "42003"]);
+  assert.deepEqual(held.map((r) => r.fips), ["42007", "42009"]);
+});
+
+test("held keeps a fall of exactly 10 and leaves out anything larger", () => {
+  const data = { counties: { "42001": { f: 1998, c: [100, 90] }, "42003": { f: 1998, c: [1000, 899] } } };
+  const { held, fell } = topLists(data, meta, 10);
+  assert.deepEqual(held.map((r) => r.fips), ["42001"]);
+  assert.equal(fell.length, 2);
+});
+
+test("held is empty when every county fell more than 10%", () => {
+  const data = { counties: { "42001": { f: 1998, c: [100, 50] }, "42003": { f: 1998, c: [40, null] } } };
+  assert.deepEqual(topLists(data, meta, 10).held, []);
+  const landing = readFileSync(new URL("../js/landing.js", import.meta.url), "utf8");
+  assert.match(landing, /No county qualifies\./);
 });
 
 test("topLists limits to n and carries the derived figures", () => {

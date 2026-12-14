@@ -46,9 +46,9 @@ export function summary({ fips, slug, meta, typeData }) {
   }
   const type = meta.types.find((t) => t.slug === slug);
   const label = type ? type.label : slug;
-  const through = meta.data_through || 2023;
+  const through = meta.data_through;
   const d = derive(county.f, county.c);
-  const headline = rules.countyHeadline(label, place, county.f, d, through);
+  const headline = rules.countyHeadline(label, place, county.f, d, through, county.c);
   const zero = d.peak === 0;
   const tooFew = !zero && d.tooFew;
   let sentence = "";
@@ -78,11 +78,11 @@ function fromPeak(d) {
 }
 
 /**
- * The key figures: [{label, value}] for Peak year, Peak, 2023, Change from
- * peak and Change since the first year. `first` is the county's first year
- * and `d` the result of derive().
+ * The key figures: [{label, value}] for Peak year, Peak, the last year,
+ * Change from peak and Change since the first year. `first` is the county's
+ * first year, `d` the result of derive() and `through` the last year.
  */
-export function keyFigures(first, d, through = 2023) {
+export function keyFigures(first, d, through) {
   return [
     { label: "Peak year", value: d.peakYear === null ? "None" : String(d.peakYear) },
     { label: "Peak", value: format.count(d.peak) },

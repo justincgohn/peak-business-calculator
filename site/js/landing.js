@@ -42,11 +42,16 @@ function listRows(typeData, meta) {
 }
 
 // {fell, held}, up to n counties each. `fell` is by fall, largest first, ties
-// by FIPS. `held` is by fall, smallest first, then larger peak first, then FIPS.
+// by FIPS. `held` keeps only falls of 10 or less (at or near the peak), by
+// fall, smallest first, then larger peak first, then FIPS. It can be empty.
 export function topLists(typeData, meta, n = LIST_SIZE) {
   const rows = listRows(typeData, meta);
+  const near = (meta.classes && meta.classes.decline && meta.classes.decline[1]) ?? measure.DECLINE_CUTS[1];
   const fell = [...rows].sort((a, b) => b.fall - a.fall || byFips(a, b)).slice(0, n);
-  const held = [...rows].sort((a, b) => a.fall - b.fall || b.peak - a.peak || byFips(a, b)).slice(0, n);
+  const held = rows
+    .filter((r) => r.fall <= near)
+    .sort((a, b) => a.fall - b.fall || b.peak - a.peak || byFips(a, b))
+    .slice(0, n);
   return { fell, held };
 }
 

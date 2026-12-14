@@ -77,22 +77,22 @@ test("rank sentence counts counties with a smaller fall, among peaks of 10 or mo
 
 test("keyFigures labels for a late first year", () => {
   const d = derive(2003, [50, 40, ...Array(19).fill(30), 25]);
-  const f = keyFigures(2003, d);
+  const f = keyFigures(2003, d, 2023);
   assert.deepEqual(f.map((x) => x.label), ["Peak year", "Peak", "2023", "Change from peak", "Since 2003"]);
   assert.deepEqual(f.map((x) => x.value), ["2003", "50", "25", "50% fewer", "50% fewer"]);
-  const g = keyFigures(1998, derive(1998, [14, ...Array(24).fill(12), 10]));
+  const g = keyFigures(1998, derive(1998, [14, ...Array(24).fill(12), 10]), 2023);
   assert.equal(g[4].label, "Since 1998");
   assert.equal(g[4].value, "29% fewer");
 });
 
 test("keyFigures for fewer than 3, at peak, growth and nothing", () => {
-  const nul = keyFigures(1998, derive(1998, [40, ...Array(24).fill(5), null]));
+  const nul = keyFigures(1998, derive(1998, [40, ...Array(24).fill(5), null]), 2023);
   assert.equal(nul[2].value, "Fewer than 3");
   assert.equal(nul[3].value, "At least 95% fewer");
-  const up = keyFigures(1998, derive(1998, [10, 20, 30]));
+  const up = keyFigures(1998, derive(1998, [10, 20, 30]), 2023);
   assert.equal(up[3].value, "At peak");
   assert.equal(up[4].value, "200% more");
-  const zero = keyFigures(1998, derive(1998, Array(26).fill(0)));
+  const zero = keyFigures(1998, derive(1998, Array(26).fill(0)), 2023);
   assert.deepEqual(zero.map((x) => x.value), ["None", "0", "0", "Not applicable", "Not applicable"]);
   for (const f of [...nul, ...up, ...zero]) assert.doesNotMatch(f.value, /NaN|null|undefined|Infinity/);
 });

@@ -85,6 +85,11 @@ def assemble(fetch_county, fetch_us, today: datetime.date | None = None):
                     by_county.setdefault(fips, {})
                     by_county[fips][year] = by_county[fips].get(year, 0) + n
                     csum += n
+            # From 2017 a "fewer than 3" county has no row, so it adds 0 here.
+            if not 0 < csum <= total:
+                raise BuildError(
+                    f"{t.slug} {year}: county sum {csum} is not between 1 and the U.S. count {total}"
+                )
             gaps[year] = (total, csum)
         national[t.slug] = nat
 

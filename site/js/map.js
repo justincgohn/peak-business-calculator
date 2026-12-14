@@ -8,7 +8,7 @@
 // Selection and URLs are not kept here. select() and zoomTo() only draw; the
 // page decides what is selected.
 
-import { derive, declineClass, yearClass, DECLINE_LABELS, YEAR_LABELS } from "./measure.js";
+import { derive, declineClass, yearClass, DECLINE_LABELS, yearLabels } from "./measure.js";
 import { count, pct } from "./format.js";
 
 const W = 975;
@@ -66,8 +66,8 @@ export function hoverText(fips, entry, meta, typeLabel) {
 
 // The scale for a view: five classes, then "Too few to call" and "Not
 // available". Each is {label, cls} where cls is a fillClass value.
-export function scaleEntries(view) {
-  const labels = view === "year" ? YEAR_LABELS : DECLINE_LABELS;
+export function scaleEntries(view, meta) {
+  const labels = view === "year" ? yearLabels(meta.data_through) : DECLINE_LABELS;
   return [
     ...labels.map((label, i) => ({ label, cls: `c${i}` })),
     { label: TOO_FEW_LABEL, cls: "few" },
@@ -199,7 +199,7 @@ export function create(el, shapes, opts) {
       this.setAttribute("class", `map-county ${cssClass(cls, view)}`);
       this.style.fill = cls === "na" ? `url(#${HATCH_ID})` : "";
     });
-    const entries = scaleEntries(view);
+    const entries = scaleEntries(view, meta);
     const parts = entries.map((e) => `${tally[e.cls]} ${e.label.toLowerCase()}`);
     svg.attr("aria-label", `Map of ${features.length} counties, ${typeLabel.toLowerCase()}. ${scaleTitleFor(view, meta)}. ${parts.join(", ")}.`);
     scaleTitle.textContent = scaleTitleFor(view, meta);

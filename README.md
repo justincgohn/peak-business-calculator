@@ -37,6 +37,18 @@ CENSUS_API_KEY=... uv run python -m pbc build
 
 The key is read only from that variable. It is never written to a file, a log line or a cache file name.
 
+The build also stops when a county sum is 0 or above the U.S. count for any type and year. From 2017 a county with fewer than 3 has no row, so it adds 0 to the sum.
+
+### A bad cache file
+
+Each reply is cached as `<year>-<variable>-<code>-<level>.json`, for example `2003-NAICS2002-451211-county.json`. The variable is the NAICS name the year uses. A file cached under the older name, without the variable, is renamed on the next build, never fetched again.
+
+If a build fails on one year and code (an error that names a year, a code and "not JSON", or a count that looks wrong), the cached reply may be bad:
+
+1. Find it: `ls ~/Library/Caches/peak-business-calculator/raw/ | grep '^2003-.*-451211-'`, using the year and code from the error.
+2. Look at it: `head -c 300 ~/Library/Caches/peak-business-calculator/raw/2003-NAICS2002-451211-county.json`. A good reply starts with `[["ESTAB",`. An empty file is a good reply with no rows.
+3. Delete only that file, then run the build again. It fetches that one reply and reads the rest from the cache.
+
 ## Test
 
 ```

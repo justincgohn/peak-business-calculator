@@ -1,8 +1,8 @@
 """County Business Patterns reader: Census Data API calls and row parsing.
 
 One call per (year, code, level). Level is "county" or "us". Responses are
-cached by `f"{year}-{code}-{level}.json"`. The optional API key goes in the
-URL only, never in the cache name.
+cached by `f"{year}-{var}-{code}-{level}.json"`, where var is the year's NAICS
+variable. The optional API key goes in the URL only, never in the cache name.
 """
 
 from __future__ import annotations
@@ -50,12 +50,16 @@ def _estab(text: str) -> int:
 
 
 def parse_county(rows: list[list[str]]) -> dict[str, int]:
-    """FIPS to ESTAB. County code 999 is skipped. A duplicate FIPS fails."""
+    """FIPS to ESTAB. County code 999 is skipped, except in DC (state 11),
+    which is its own only county: 11999 is read as 11001. A duplicate FIPS
+    fails."""
     col = _columns(rows, ("ESTAB", "state", "county"))
     out: dict[str, int] = {}
     for row in rows[1:]:
         state = row[col["state"]].strip()
         county = row[col["county"]].strip()
+        if state == "11" and county == "999":
+            county = "001"  # DC is filed as 999 from 1998 to 2003
         if county == "999":
             continue
         fips = state + county
@@ -77,9 +81,24 @@ def parse_us(rows: list[list[str]]) -> int:
     return _estab(body[0][col["ESTAB"]])
 
 
+def cache_key(year: int, code: str, level: str) -> str:
+    return f"{year}-{config.variable(year)}-{code}-{level}.json"
+
+
+def _migrate_old_key(year: int, code: str, level: str) -> None:
+    """One-time rename of a file cached under the old key, which had no NAICS
+    variable. The variable is fixed by the year, so the rename is exact."""
+    raw = config.CACHE_DIR / "raw"
+    old = raw / f"{year}-{code}-{level}.json"
+    new = raw / cache_key(year, code, level)
+    if old.is_file() and not new.exists():
+        old.rename(new)
+
+
 def _load(year: int, code: str, level: str) -> list[list[str]] | None:
     """Fetch with cache. None means an empty body (no matching rows)."""
-    path = http.fetch_to_file(url(year, code, level), f"{year}-{code}-{level}.json")
+    _migrate_old_key(year, code, level)
+    path = http.fetch_to_file(url(year, code, level), cache_key(year, code, level))
     raw = path.read_bytes().strip()
     if not raw:
         return None

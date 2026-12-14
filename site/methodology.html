@@ -79,7 +79,7 @@
             <tr><th scope="row">Peak</th><td>The year with the highest published count. On a tie, the earliest year. A year with no published count is never the peak.</td></tr>
             <tr><th scope="row">Latest</th><td>The 2023 count, or "fewer than 3".</td></tr>
             <tr><th scope="row">Down from peak</th><td>(Peak &minus; Latest) &divide; Peak &times; 100. When Latest is "fewer than 3", the build uses 2, the smallest possible fall, and the page says "at least".</td></tr>
-            <tr><th scope="row">At its peak</th><td>The peak is the latest year. The page writes "still at its peak", never "0% fewer".</td></tr>
+            <tr><th scope="row">At its peak</th><td>The latest count equals the peak. The page writes "still at its peak" when the peak is the latest year, and "back at its peak" when it was first reached earlier. It never writes "0% fewer".</td></tr>
             <tr><th scope="row">Too few to call</th><td>A county whose peak is under 10 establishments. It gets its chart and a sentence that says the counts are too small. It stays out of the map classes and the ranks.</td></tr>
             <tr><th scope="row">Rank</th><td>Among counties with data and a peak of 10 or more for the type, the share with a smaller fall.</td></tr>
             <tr><th scope="row">National</th><td>From the Census U.S. row, never a sum of counties. The U.S. row includes establishments with no fixed county and the small counts left out of county rows.</td></tr>
@@ -201,7 +201,7 @@
 
         <h2 id="geography">County changes</h2>
 
-        <p>The map uses 3,144 counties, with Connecticut's planning regions. County codes changed during 1998 to 2023. The files use the codes of their own year. A county exists in a year when it has a row for any code the build asked for that year. Its series starts in its first year. A county that never has a row gets zeros. County code 999, statewide, is skipped.</p>
+        <p>The map uses 3,144 counties, with Connecticut's planning regions. County codes changed during 1998 to 2023. The files use the codes of their own year. A county exists in a year when it has a row for any code the build asked for that year. Its series starts in its first year. A county that never has a row gets zeros. County code 999, statewide, is skipped. The one exception is the District of Columbia. It is its own only county, and the 1998 to 2003 files list it as 999, so 11999 is read as 11001. Its series starts in 1998.</p>
 
         <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways">
         <table class="data-table">
@@ -213,6 +213,7 @@
             <tr><th scope="row">Miami-Dade County, Florida: 12025 in early files</th><td>Recoded to 12086 in every year.</td></tr>
             <tr><th scope="row">Wade Hampton Census Area, Alaska (02270), renamed Kusilvak (02158) in 2015</th><td>Recoded to 02158 in every year.</td></tr>
             <tr><th scope="row">Shannon County, South Dakota (46113), renamed Oglala Lakota (46102)</th><td>Recoded to 46102 in every year.</td></tr>
+            <tr><th scope="row">District of Columbia: 11999 in the 1998 to 2003 files</th><td>Recoded to 11001. The series starts in 1998.</td></tr>
             <tr><th scope="row">Connecticut: eight counties through 2021, nine planning regions from 2022</th><td>Not available. Two years cannot show a peak. A note under the map says so.</td></tr>
             <tr><th scope="row">Broomfield County, Colorado (08014), first in the 2002 file</th><td>The series starts in 2002. The page writes "since 2002". A peak in 2002 reads "its first year in the data".</td></tr>
             <tr><th scope="row">Alaska census area splits from 2008, Petersburg in 2013, Valdez-Cordova about 2020</th><td>A county with 10 or more years of data gets a series from its first year. Fewer than 10 years is not available. Old codes are on the legacy list.</td></tr>
@@ -220,7 +221,9 @@
         </table>
         </div>
 
-        <p>A county needs 10 or more years in the series, or it is not available. 12 counties are not available: the nine Connecticut planning regions, and three areas with short series (02063, 02066 and 48033, a county in Texas). The same counties are not available for every business type.</p>
+        <p>A county needs 10 or more years in the series, or it is not available. 12 counties are not available: the nine Connecticut planning regions, and three areas with short series (02063, 02066 and 48033, Borden County, Texas). The same counties are not available for every business type.</p>
+
+        <p>Counties keep the area they had in each year's file. A county that absorbed area or gave some up shows a step in that year. Bedford County, Virginia absorbed Bedford city in 2017. Boulder, Adams, Jefferson and Weld counties in Colorado gave up area to Broomfield in 2002.</p>
 
         <h3 id="legacy">Legacy codes</h3>
 
@@ -260,11 +263,11 @@
         <ul>
           <li>Counts under 1,000 are exact: "989". From 1,000 they are rounded to two significant figures with "about": "about 99,000", "about 1.4 million".</li>
           <li>Percentages are whole numbers. A fall that rounds to 0 but is above 0 is written "less than 1%".</li>
-          <li>A county at its peak reads "still at its peak". The page never writes "0% fewer".</li>
+          <li>A county whose peak is the latest year reads "still at its peak". A county whose latest count matches a peak first reached in an earlier year reads "back at its peak of 31, first reached in 2009". The page never writes "0% fewer".</li>
           <li>A peak in 1998 reads "1998 or earlier". A peak in the first year of a later series reads "its first year in the data", for example Broomfield in 2002.</li>
           <li>A latest count of "fewer than 3" is written so, and the fall is "at least".</li>
           <li>A county whose peak is under 10 gets a sentence that says the counts are too small to call a peak.</li>
-          <li>A county with no establishments in any year reads "No establishments of this kind were counted here from 1998 to 2023." It has no peak year.</li>
+          <li>A county with no establishments in any year has no peak year. From 2017 a county with no row is "fewer than 3", so the sentence names both parts: "No establishments of this kind were counted here from 1998 to 2016. From 2017 the count is fewer than 3 each year." A county whose series starts in 2017 or later gets only the second part.</li>
           <li>A business label is always plural: "Book stores in Chester County, PA peaked".</li>
           <li>The rank sentence reads "That fall is larger than in 64% of counties with at least 10 at their peak." A county too few to call gets none.</li>
         </ul>

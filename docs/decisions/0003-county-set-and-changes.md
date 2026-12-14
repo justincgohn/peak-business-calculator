@@ -19,7 +19,7 @@ The geography is Migration Flow Tool's county set. Shapes are its `counties.topo
 | Shannon SD 46113 renamed Oglala Lakota 46102 | Recoded in every year. |
 | Clifton Forge VA 51560 (to 2001), Bedford city VA 51515 (to 2013) | Legacy codes, dropped. |
 
-A county exists in a year when it has a row for any code in that year's calls. Its first year is the first year it exists. A county in the shape set that never exists gets zeros from 1998. Rows that land on one code after a recode are summed. County code 999 is statewide and is skipped.
+A county exists in a year when it has a row for any code in that year's calls. Its first year is the first year it exists. A county in the shape set that never exists gets zeros from 1998. Rows that land on one code after a recode are summed. County code 999 is statewide and is skipped. The exception is the District of Columbia (added 2026-12-13, final review). DC is its own only county, and the 1998 to 2003 files list it only as 11999. The reader maps 11999 to 11001, so the DC series starts in 1998 instead of 2004.
 
 A legacy code is dropped. A legacy code seen after its last year fails the build. Any code that is not in the shape set, the recode list or the legacy list also fails the build. The first full run reports any extra legacy codes. They are added to `config.LEGACY` with their last year and recorded here.
 
@@ -41,7 +41,7 @@ The first full build checked every code in every year. No new legacy codes turne
 
 Territory rows (state codes 60, 66, 69, 72 and 78) appear in some years. The map has no territories, so the builder skips those rows. It does not skip any other state.
 
-Not available after the build, 12 counties: the nine Connecticut planning regions (`connecticut`), and 02063, 02066 and 48033 (`short_series`).
+Not available after the build, 12 counties: the nine Connecticut planning regions (`connecticut`), and 02063, 02066 and 48033, Borden County, Texas (`short_series`).
 
 ## Consequences
 

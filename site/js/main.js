@@ -35,6 +35,8 @@ async function start() {
     // The detail needs every type's counties for its table. They load once
     // each, only when a county is opened. A newer open drops an older one.
     let detailId = 0;
+    // The type the detail on screen was drawn for, or null when none is.
+    let detailType = null;
     async function openDetail({ focus = true, focusRow = false } = {}) {
       const id = ++detailId;
       const fips = state.county;
@@ -56,6 +58,7 @@ async function start() {
           onType: (slug) => changeType(slug, { focusRow: true }),
           onClose: () => closeCounty(),
         });
+        detailType = state.type;
         if (focus) {
           heading.focus({ preventScroll: true });
           const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -85,12 +88,18 @@ async function start() {
 
     // Show no county. Used by Close and by Back to an address with no county.
     function clearCounty() {
-      detailId += 1;
       state.county = null;
       view.select(null);
-      detail.clear($("detail"));
+      hideDetail();
       search.setValue("");
       updateCite();
+    }
+
+    // Drop any detail on screen or on its way.
+    function hideDetail() {
+      detailId += 1;
+      detailType = null;
+      detail.clear($("detail"));
     }
 
     function closeCounty() {
@@ -156,6 +165,9 @@ async function start() {
         updateCite();
         status.setAttribute("role", "status");
         status.textContent = "";
+        // A view click during a type load drops the type change's own draw,
+        // so the detail would stay on the old type. Move it here.
+        if (state.county && detailType && detailType !== state.type) openDetail({ focus: false });
         return true;
       } catch (err) {
         if (id !== drawId) return false;
@@ -211,6 +223,7 @@ async function start() {
       const [name, st] = meta.names[fips];
       search.setValue(`${name}, ${st}`);
       if (ok) openDetail({ focus: false });
+      else hideDetail();
     }
 
     addEventListener("popstate", applyAddress);

@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { DECLINE_LABELS, YEAR_LABELS } from "../js/measure.js";
+import { DECLINE_LABELS, yearLabels } from "../js/measure.js";
 import { TOO_FEW_LABEL, NA_LABEL } from "../js/map.js";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
@@ -26,7 +26,7 @@ test("all 13 business labels and every code appear", () => {
 });
 
 test("both class label sets and the two other states appear", () => {
-  for (const l of [...DECLINE_LABELS, ...YEAR_LABELS, TOO_FEW_LABEL, NA_LABEL]) assert.ok(text.includes(l), `missing: ${l}`);
+  for (const l of [...DECLINE_LABELS, ...yearLabels(meta.data_through), TOO_FEW_LABEL, NA_LABEL]) assert.ok(text.includes(l), `missing: ${l}`);
 });
 
 test("the small-cell rule and its year are stated", () => {

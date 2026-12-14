@@ -74,7 +74,8 @@ test("an empty series has no peak and no figures", () => {
 
 test("labels and cuts match the plan and meta.json", () => {
   assert.deepEqual(measure.DECLINE_LABELS, ["At its peak", "Near peak", "Down 10 to 25%", "Down 25 to 50%", "Down over 50%"]);
-  assert.deepEqual(measure.YEAR_LABELS, ["1998 or earlier", "1999 to 2005", "2006 to 2011", "2012 to 2017", "2018 to 2023"]);
+  assert.deepEqual(measure.yearLabels(META.data_through), ["1998 or earlier", "1999 to 2005", "2006 to 2011", "2012 to 2017", "2018 to 2023"]);
+  assert.equal(measure.yearLabels(2024)[4], "2018 to 2024");
   assert.deepEqual(measure.DECLINE_CUTS, META.classes.decline);
   assert.deepEqual(measure.YEAR_CUTS, META.classes.year);
   assert.equal(measure.TOO_FEW, META.too_few);

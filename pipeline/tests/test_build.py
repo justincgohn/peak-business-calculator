@@ -37,7 +37,8 @@ def test_restaurant_sum_before_2012():
         (2011, "7222"): {"48201": 3561, **{f: 5 for f in FIPS if f != "48201"}},
         (2012, "7225"): {"48201": 6357, **{f: 5 for f in FIPS if f != "48201"}},
     }
-    meta, nat, types, _ = run(*make(county))
+    us = {(2011, "7221"): 3000, (2011, "7222"): 4000, (2012, "7225"): 7000}
+    meta, nat, types, _ = run(*make(county, us))
     c = types["restaurants"]["counties"]["48201"]["c"]
     assert c[2011 - 1998] == 6147
     assert c[2012 - 1998] == 6357
@@ -108,3 +109,17 @@ def test_classes_stored_match_measure():
     assert counties["48201"]["k"] is None and counties["48201"]["ky"] is None
     assert counties["42029"]["k"] == 3 and counties["42029"]["ky"] == 0
     assert counties["04013"]["k"] == 0
+
+
+def test_county_sum_above_us_fails():
+    with pytest.raises(build.BuildError):
+        run(*make(us={(2005, "5221"): 100}))
+
+
+def test_county_sum_of_zero_fails():
+    with pytest.raises(build.BuildError):
+        run(*make({(2020, "451211"): {}}))
+
+
+def test_county_sum_equal_to_us_passes():
+    run(*make(us={(2005, "5221"): 200}))

@@ -89,3 +89,10 @@ def test_special_counties(meta):
     assert all(v in (0, None) for v in loving["c"])
     assert loving["k"] is None and loving["ky"] is None
     assert book["15005"]["f"] == 2013  # Kalawao County HI: late first year
+
+
+def test_dc_starts_in_1998():
+    for t in config.TYPES:
+        rec = load(f"types/{t.slug}.json")["counties"]["11001"]
+        assert rec["f"] == 1998, t.slug
+    assert county_value("book-stores", "11001", 1998) == 57

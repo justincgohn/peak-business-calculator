@@ -80,15 +80,17 @@ test("hoverText: large counts use the house count format", () => {
 
 test("scaleEntries lists five classes, too few and not available", () => {
   for (const view of ["decline", "year"]) {
-    const s = map.scaleEntries(view);
+    const s = map.scaleEntries(view, M);
     assert.equal(s.length, 7);
     assert.equal(s[5].label, "Too few to call");
     assert.equal(s[5].cls, "few");
     assert.equal(s[6].label, "Not available");
     assert.equal(s[6].cls, "na");
   }
-  assert.equal(map.scaleEntries("decline")[0].label, "At its peak");
-  assert.equal(map.scaleEntries("year")[0].label, "1998 or earlier");
+  assert.equal(map.scaleEntries("decline", M)[0].label, "At its peak");
+  assert.equal(map.scaleEntries("year", M)[0].label, "1998 or earlier");
+  assert.equal(map.scaleEntries("year", M)[4].label, `2018 to ${meta.data_through}`);
+  assert.equal(map.scaleEntries("year", { ...M, data_through: 2024 })[4].label, "2018 to 2024");
 });
 
 test("fillStyle maps a class to the right css class", () => {

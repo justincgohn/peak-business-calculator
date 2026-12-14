@@ -19,8 +19,8 @@ For each year, each NAICS code that year needs, and each level, one call:
 The reply is JSON. The first row is the header. County rows end with the
 `state` and `county` columns. The U.S. row ends with `us` set to `1`.
 
-Each reply is cached by year, code and level, for example
-`1998-7221-county.json`, under `~/Library/Caches/peak-business-calculator/`.
+Each reply is cached by year, NAICS variable, code and level, for example
+`1998-NAICS1997-7221-county.json`, under `~/Library/Caches/peak-business-calculator/`.
 Raw replies are never committed.
 
 ### Variable by year
@@ -38,7 +38,9 @@ Raw replies are never committed.
 - In 1998 to 2007 the API returns codes padded on the right with spaces.
   The reader strips them.
 - Rows with county code `999` are statewide totals of unassigned
-  establishments. They are skipped.
+  establishments. They are skipped. The exception is the District of
+  Columbia, its own only county: the 1998 to 2003 files list it only as
+  `11999`, which the reader takes as `11001`.
 - A duplicate state and county in one reply fails the build.
 - An empty reply (HTTP 204) to a county call means no county has a row. The
   reader returns no counties. An empty reply to a U.S. call fails the build.

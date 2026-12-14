@@ -10,6 +10,11 @@
 //   When the latest count is "fewer than 3" the fall is a lower bound and the
 //   sentence says "at least".
 //   A series with a peak of 0 has no peak year. A peak under 10 is too few to call.
+//   A series whose latest count equals its peak reads "still at its peak" only
+//   when the peak year is the last year. When the peak was first reached
+//   earlier it reads "back at its peak of 31, first reached in 2009".
+//   A county with no establishments says which years were 0 and which were
+//   "fewer than 3" (from 2017).
 
 import * as format from "./format.js";
 import { TOO_FEW } from "./measure.js";
@@ -50,7 +55,10 @@ export function nationalLede(label, years, counts, share) {
     latestYear = years[i];
   });
   if (peakYear === null) return `Figures for ${label} are not available.`;
-  if (latest >= peak) return `${label} in the U.S. are still at their peak: ${format.count(latest)} in ${latestYear}.`;
+  if (latest >= peak) {
+    if (peakYear === latestYear) return `${label} in the U.S. are still at their peak: ${format.count(latest)} in ${latestYear}.`;
+    return `${label} in the U.S. are back at their peak of ${format.count(peak)}, first reached ${peakPhrase(first, peakYear)}.`;
+  }
   const fall = ((peak - latest) * 100) / peak;
   const parts = [
     `${label} in the U.S. peaked ${closed(peakPhrase(first, peakYear))} at ${format.count(peak)}.`,
@@ -60,12 +68,28 @@ export function nationalLede(label, years, counts, share) {
   return parts.join(" ");
 }
 
-// The first sentence of a county's detail. `first` is the county's first year
-// and `d` the result of derive(). `through` is the last year.
-export function countyHeadline(label, place, first, d, through = 2023) {
-  if (!d || d.peak === 0 || !isNum(d.peak)) return `No establishments of this kind were counted here from ${first} to ${through}.`;
+// A county with a peak of 0: every count is 0 or null ("fewer than 3").
+// `c` is the series from `first` to `through`.
+function zeroSentence(first, through, c) {
+  const firstNull = c.findIndex((v) => v === null);
+  if (firstNull < 0) return `No establishments of this kind were counted here from ${first} to ${through}.`;
+  const nullsToEnd = c.slice(firstNull).every((v) => v === null);
+  if (!nullsToEnd) return `Fewer than 3 establishments of this kind were counted here in each year from ${first} to ${through}.`;
+  const from = first + firstNull;
+  if (firstNull === 0) return `From ${from} the count of establishments of this kind is fewer than 3 each year.`;
+  return `No establishments of this kind were counted here from ${first} to ${from - 1}. From ${from} the count is fewer than 3 each year.`;
+}
+
+// The first sentence of a county's detail. `first` is the county's first year,
+// `d` the result of derive(), `through` the last year (meta.data_through) and
+// `c` the counts that `d` came from.
+export function countyHeadline(label, place, first, d, through, c = []) {
+  if (!d || d.peak === 0 || !isNum(d.peak)) return zeroSentence(first, through, c || []);
   if (d.tooFew) return `${label} in ${place} never had more than ${d.peak} in a year. The counts here are too small to call a peak.`;
-  if (d.fall <= 0) return `${label} in ${place} are still at their peak: ${format.count(d.latest)} in ${through}.`;
+  if (d.fall <= 0) {
+    if (d.peakYear === through) return `${label} in ${place} are still at their peak: ${format.count(d.latest)} in ${through}.`;
+    return `${label} in ${place} are back at their peak of ${format.count(d.peak)}, first reached ${peakPhrase(first, d.peakYear)}.`;
+  }
   const there = d.latest === 1 ? "was" : "were";
   const latest = d.latest === null ? "fewer than 3" : format.count(d.latest);
   const fewer = `${d.atLeast ? "at least " : ""}${format.pct(d.fall)} fewer`;

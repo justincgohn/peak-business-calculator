@@ -3,7 +3,7 @@
 // Mirrors pipeline/pbc/measure.py. Both are tested against
 // shared/measure-cases.json, so a change to one rule must change both.
 //
-// A series runs from a county's first year to 2023. `null` means "fewer than
+// A series runs from a county's first year to the last year (meta.data_through). `null` means "fewer than
 // 3" (published from 2017 on).
 //
 //   peak, peakYear   highest published count, earliest year on a tie
@@ -17,7 +17,10 @@
 // No function here returns NaN, Infinity or undefined.
 
 export const DECLINE_LABELS = ["At its peak", "Near peak", "Down 10 to 25%", "Down 25 to 50%", "Down over 50%"];
-export const YEAR_LABELS = ["1998 or earlier", "1999 to 2005", "2006 to 2011", "2012 to 2017", "2018 to 2023"];
+// The peak-year class labels. The last one ends at `through`, meta.data_through.
+export function yearLabels(through) {
+  return ["1998 or earlier", "1999 to 2005", "2006 to 2011", "2012 to 2017", `2018 to ${through}`];
+}
 
 // The same values as meta.json "classes", "too_few" and "list_floor"; a test
 // checks they agree.
@@ -71,7 +74,7 @@ export function declineClass(d, cuts = DECLINE_CUTS) {
   return cuts.length;
 }
 
-// Peak-year class 0 to 4 (YEAR_LABELS). A value on a cut goes to the earlier
+// Peak-year class 0 to 4 (yearLabels). A value on a cut goes to the earlier
 // class. Null when there are too few to call.
 export function yearClass(d, cuts = YEAR_CUTS) {
   needDerived(d, "peakYear");

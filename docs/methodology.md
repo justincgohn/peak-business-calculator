@@ -16,7 +16,7 @@ For a business type and a county:
 | Peak | The year with the highest published count. On a tie, the earliest year. A year with no published count is never the peak. |
 | Latest | The 2023 count, or "fewer than 3". |
 | Down from peak | (Peak - Latest) / Peak x 100. When Latest is "fewer than 3", use 2, the smallest possible fall, and write "at least". |
-| At its peak | The peak is the latest year. Written "still at its peak", never "0% fewer". |
+| At its peak | The latest count equals the peak. Written "still at its peak" when the peak is the latest year, "back at its peak" when it was first reached earlier. Never "0% fewer". |
 | Too few to call | A peak under 10. The county gets its chart and a sentence. It stays out of the classes and the ranks. |
 | Rank | Among counties with data and a peak of 10 or more, the share with a smaller fall. |
 | National | From the Census U.S. row, never a sum of counties. |
@@ -76,18 +76,21 @@ From 2017 the Census leaves out county rows with fewer than 3 establishments. Be
 
 ## County changes
 
-The map uses 3,144 counties, with Connecticut planning regions. A county exists in a year when it has a row for any code asked that year. Its series starts in its first year. A county that never has a row gets zeros. County code 999 is skipped.
+The map uses 3,144 counties, with Connecticut planning regions. A county exists in a year when it has a row for any code asked that year. Its series starts in its first year. A county that never has a row gets zeros. County code 999 is skipped, except in the District of Columbia. DC is its own only county, and the 1998 to 2003 files list it as 999, so 11999 is read as 11001. Its series starts in 1998.
 
 | Change | Handling |
 |---|---|
 | Miami-Dade FL, 12025 | Recoded to 12086 in every year. |
 | Wade Hampton AK, 02270 | Recoded to Kusilvak, 02158. |
 | Shannon SD, 46113 | Recoded to Oglala Lakota, 46102. |
+| District of Columbia, 11999 in 1998 to 2003 | Recoded to 11001. The series starts in 1998. |
 | Connecticut, 8 counties to 2021, 9 planning regions from 2022 | Not available. |
 | Broomfield CO, 08014, from 2002 | Series starts in 2002, written "since 2002". |
 | Alaska splits from 2008 | 10 or more years gives a series. Fewer is not available. |
 
-A county needs 10 or more years or it is not available. 12 counties are not available: nine Connecticut planning regions and 02063, 02066 and 48033 (a county in Texas).
+A county needs 10 or more years or it is not available. 12 counties are not available: nine Connecticut planning regions and 02063, 02066 and 48033 (Borden County, Texas).
+
+Counties keep the area they had in each year's file. A county that absorbed area or gave some up shows a step in that year. Bedford County, Virginia absorbed Bedford city in 2017. Boulder, Adams, Jefferson and Weld counties in Colorado gave up area to Broomfield in 2002.
 
 Legacy codes are dropped. A legacy code seen after its last year fails the build, and so does any unknown code.
 
@@ -109,10 +112,10 @@ Rules in `site/js/rules.js` and `site/js/format.js` write every sentence.
 
 - Counts under 1,000 are exact. From 1,000, two significant figures with "about".
 - Percentages are whole numbers. A fall above 0 that rounds to 0 is "less than 1%".
-- A county at its peak reads "still at its peak".
+- A county whose peak is the latest year reads "still at its peak". A latest count that matches a peak first reached earlier reads "back at its peak of N, first reached in YYYY".
 - A peak in 1998 reads "1998 or earlier". A peak in the first year of a later series reads "its first year in the data".
 - A latest count of "fewer than 3" is written so, and the fall is "at least".
-- A peak under 10 gets a "too small to call" sentence. A county with no establishments in any year has no peak year.
+- A peak under 10 gets a "too small to call" sentence. A county with no establishments in any year has no peak year. Its sentence says "No establishments of this kind were counted here from 1998 to 2016. From 2017 the count is fewer than 3 each year." A series that starts in 2017 or later gets only the second part.
 - Business labels are plural.
 - The rank sentence is "That fall is larger than in N% of counties with at least 10 at their peak."
 

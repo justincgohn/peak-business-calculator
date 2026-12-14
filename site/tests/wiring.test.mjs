@@ -87,3 +87,18 @@ test("the first load does not overwrite a Back press made while it ran", () => {
   assert.match(tail, /const ok = \(await draw\(\)\) === true;/);
   assert.match(tail, /if \(addressId === first\) \{[\s\S]*?showCounty\(state\.county, ok\)[\s\S]*?replaceUrl\(\);[\s\S]*?\}/);
 });
+
+test("a draw that finishes on a new type moves an open detail to it", () => {
+  assert.match(main, /detailType = state\.type;/);
+  const body = main.slice(main.indexOf("async function draw()"), main.indexOf("async function changeType"));
+  assert.match(body, /if \(state\.county && detailType && detailType !== state\.type\) openDetail\(\{ focus: false \}\);/);
+  const clear = main.slice(main.indexOf("function clearCounty"), main.indexOf("function closeCounty"));
+  assert.match(clear, /detailType = null;/);
+});
+
+test("a failed Back or Forward clears the detail", () => {
+  const body = main.slice(main.indexOf("function showCounty"), main.indexOf('addEventListener("popstate"'));
+  assert.match(body, /if \(ok\) openDetail\(\{ focus: false \}\);\s*else hideDetail\(\);/);
+  const hide = main.slice(main.indexOf("function hideDetail"));
+  assert.match(hide.slice(0, 300), /detailId \+= 1;[\s\S]*detailType = null;[\s\S]*detail\.clear\(\$\("detail"\)\)/);
+});
