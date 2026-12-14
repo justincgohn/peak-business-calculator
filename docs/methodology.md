@@ -1,5 +1,132 @@
 # Methodology
 
+This is the source text for `site/methodology.html`. It says how every figure on the Peak Business Calculator is built. Tests in `site/tests/methodology.test.mjs` fail if the page drifts from the data, the class labels or the legacy list. The reasons for each choice are in `docs/decisions/`. Field detail is in `docs/data-dictionary.md`. Source addresses are in `docs/data-sources.md`.
+
+The data was retrieved on December 13, 2026. It covers 26 years, 1998 to 2023, for 3,144 counties and the nation.
+
+## The measure
+
+The count is the number of establishments from County Business Patterns, as of the week of March 12 each year. An establishment is one physical location: a bank branch, a store, an office.
+
+For a business type and a county:
+
+| Figure | How it is worked out |
+|---|---|
+| Count | The published establishment count. Where a type has two codes in a year, the counts are added. |
+| Peak | The year with the highest published count. On a tie, the earliest year. A year with no published count is never the peak. |
+| Latest | The 2023 count, or "fewer than 3". |
+| Down from peak | (Peak - Latest) / Peak x 100. When Latest is "fewer than 3", use 2, the smallest possible fall, and write "at least". |
+| At its peak | The peak is the latest year. Written "still at its peak", never "0% fewer". |
+| Too few to call | A peak under 10. The county gets its chart and a sentence. It stays out of the classes and the ranks. |
+| Rank | Among counties with data and a peak of 10 or more, the share with a smaller fall. |
+| National | From the Census U.S. row, never a sum of counties. |
+
+Ranked lists use counties with a peak of 25 or more and say so.
+
+Worked example: book stores peaked at 14 in 1998 and were 10 in 2023. The fall is (14 - 10) / 14 x 100, or 29%. That is Down 25 to 50%.
+
+## Business types and codes
+
+| Business type | NAICS codes | Why |
+|---|---|---|
+| Bank and credit union branches | 5221 | Banks, savings institutions and credit unions share this code. |
+| Restaurants | 7221 + 7222 to 2011; 7225 from 2012 | NAICS 2012 merged the two older codes. Before 2012 they are added. |
+| Gas stations | 4471 | Same scope in every version used. |
+| Pharmacies | 446110 | 4461 also holds food, beauty and optical stores. |
+| Clothing stores | 4481 | Shoe and jewelry stores have their own codes. |
+| Sporting goods stores | 451110 | Leaves out hobby, toy and instrument stores. |
+| Book stores | 451211 | Leaves out news dealers. Narrower than old 4512, which held music stores before NAICS 2012. |
+| Video rental stores | 532230 to 2016; 532282 from 2017 | Same business under two codes. |
+| Newspaper publishers | 511110 | Leaves out directory and periodical publishers. |
+| Law offices | 541110 | Leaves out notaries and title offices, which old 5411 included. |
+| Real estate agent and broker offices | 531210 | Leaves out property managers and lessors. |
+| Real estate appraisal offices | 531320 | A small code. Many counties are too few to call. |
+| Hair, nail and personal care shops | 8121 | Same scope in every version used. |
+
+The API variable by year is `NAICS1997` for 1998 to 2002, `NAICS2002` for 2003 to 2007, `NAICS2007` for 2008 to 2011, `NAICS2012` for 2012 to 2016 and `NAICS2017` for 2017 to 2023. The years 2022 and 2023 still use NAICS 2017.
+
+### Code changes
+
+- Restaurants, 2012: two codes added before, one code after. Harris County, Texas, 2011 is 2,586 + 3,561 = 6,147. The 2012 count is 6,357.
+- Video rental stores, 2017: 532230 becomes 532282. Los Angeles County, California, has 49 in 2016 and 43 in 2017.
+
+The Census will probably move County Business Patterns to NAICS 2022 with its 2024 data. NAICS 2022 recodes retail, including 4481, 451110, 451211, 446110 and 4471. Check every code before adding 2024.
+
+## Classes
+
+Decline classes, from the fall: At its peak (0), Near peak (over 0 to 10), Down 10 to 25%, Down 25 to 50%, Down over 50%. Peak-year classes: 1998 or earlier, 1999 to 2005, 2006 to 2011, 2012 to 2017, 2018 to 2023. A value on a cut goes to the class nearer 0 (decline) or the earlier class (year). The cuts are confirmed in decision 0001.
+
+Brick marks at or near peak and the latest peak year. Slate marks the furthest fall and the earliest peak. "Too few to call" is a light neutral fill. "Not available" is a hatch.
+
+## Limits
+
+- Establishments, not size. A count does not show sales, floor area or jobs.
+- March snapshot. Each count is the week of March 12.
+- Employer establishments only. Businesses with no paid employees are left out.
+- Small counts from 2017. See the next section.
+- Code changes in restaurants (2012) and video rental (2017).
+- A national figure is never a sum of counties. From 2017 the county sum is below the U.S. row.
+- Too few to call: a peak under 10 has no reliable peak.
+- County changes, below.
+- The build fails if a type has a national count of 0 in any year, or a county code it does not know.
+
+## The 2017 small-cell rule
+
+From 2017 the Census leaves out county rows with fewer than 3 establishments. Before 2017 a county with no row has 0. From 2017 it has "fewer than 3", stored as null and never shown as 0. The chart draws those years as a band from 0 to 2. A null year is never the peak. When 2023 is "fewer than 3" the fall uses 2 and the sentence says "at least". In 2023 the county rows for book stores add to 4,647 and the U.S. row is 5,629.
+
+## County changes
+
+The map uses 3,144 counties, with Connecticut planning regions. A county exists in a year when it has a row for any code asked that year. Its series starts in its first year. A county that never has a row gets zeros. County code 999 is skipped.
+
+| Change | Handling |
+|---|---|
+| Miami-Dade FL, 12025 | Recoded to 12086 in every year. |
+| Wade Hampton AK, 02270 | Recoded to Kusilvak, 02158. |
+| Shannon SD, 46113 | Recoded to Oglala Lakota, 46102. |
+| Connecticut, 8 counties to 2021, 9 planning regions from 2022 | Not available. |
+| Broomfield CO, 08014, from 2002 | Series starts in 2002, written "since 2002". |
+| Alaska splits from 2008 | 10 or more years gives a series. Fewer is not available. |
+
+A county needs 10 or more years or it is not available. 12 counties are not available: nine Connecticut planning regions and 02063, 02066 and 48033.
+
+Legacy codes are dropped. A legacy code seen after its last year fails the build, and so does any unknown code.
+
+| Code | Name | Last year |
+|---|---|---|
+| 09001, 09003, 09005, 09007, 09009, 09011, 09013, 09015 | Connecticut counties (Fairfield, Hartford, Litchfield, Middlesex, New Haven, New London, Tolland, Windham) | 2021 |
+| 51560 | Clifton Forge city, VA | 2001 |
+| 51515 | Bedford city, VA | 2016 |
+| 02201 | Prince of Wales-Outer Ketchikan Census Area, AK | 2011 |
+| 02232 | Skagway-Hoonah-Angoon Census Area, AK | 2011 |
+| 02280 | Wrangell-Petersburg Census Area, AK | 2011 |
+| 02261 | Valdez-Cordova Census Area, AK | 2021 |
+
+Territory rows (state codes 60, 66, 69, 72 and 78) are skipped.
+
+## Sentence rules
+
+Rules in `site/js/rules.js` and `site/js/format.js` write every sentence.
+
+- Counts under 1,000 are exact. From 1,000, two significant figures with "about".
+- Percentages are whole numbers. A fall above 0 that rounds to 0 is "less than 1%".
+- A county at its peak reads "still at its peak".
+- A peak in 1998 reads "1998 or earlier". A peak in the first year of a later series reads "its first year in the data".
+- A latest count of "fewer than 3" is written so, and the fall is "at least".
+- A peak under 10 gets a "too small to call" sentence. A county with no establishments in any year has no peak year.
+- Business labels are plural.
+- The rank sentence is "That fall is larger than in N% of counties with at least 10 at their peak."
+
+## Sources
+
+- U.S. Census Bureau, County Business Patterns, 1998 to 2023, through the Census Data API, `https://api.census.gov/data/<year>/cbp`. Retrieved December 13, 2026. CBP 2024 was not published on that date.
+- U.S. Census Bureau, cartographic boundary file, counties, 2023, 1:20,000,000.
+
+Requests send the User-Agent `CRE-data-research-script research@example.org`. A key is optional and is read from `CENSUS_API_KEY`.
+
+## How to cite
+
+Use "Cite this view" on the calculator. It writes a line such as: Peak Business Calculator: Book stores, Chester County, PA. County Business Patterns, data through 2023. By Justin C Gohn CRE MAI, followed by the link for the view. A link has the form `?type=book-stores&county=42029&view=decline`.
+
 ## Design
 
 ### Type

@@ -74,9 +74,16 @@ test("Back and Forward drop a stale request and never treat a dropped draw as su
 });
 
 test("popstate is registered before the first draw", () => {
-  assert.ok(main.indexOf('addEventListener("popstate"') < main.lastIndexOf("const ok = await draw()"));
+  assert.ok(main.indexOf('addEventListener("popstate"') < main.lastIndexOf("const ok = (await draw()) === true"));
 });
 
 test("load failures are announced as alerts", () => {
   assert.ok([...main.matchAll(/role: "alert"|setAttribute\("role", "alert"\)/g)].length >= 3);
+});
+
+test("the first load does not overwrite a Back press made while it ran", () => {
+  const tail = main.slice(main.indexOf('addEventListener("popstate"'));
+  assert.match(tail, /const first = addressId;/);
+  assert.match(tail, /const ok = \(await draw\(\)\) === true;/);
+  assert.match(tail, /if \(addressId === first\) \{[\s\S]*?showCounty\(state\.county, ok\)[\s\S]*?replaceUrl\(\);[\s\S]*?\}/);
 });

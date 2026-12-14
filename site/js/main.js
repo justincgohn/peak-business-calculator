@@ -216,9 +216,14 @@ async function start() {
     addEventListener("popstate", applyAddress);
 
     // A county in the address is opened only after the type's data has drawn.
-    const ok = await draw();
-    if (state.county) showCounty(state.county, ok);
-    replaceUrl();
+    // A Back press during this first load runs applyAddress, which owns the
+    // county and the address from then on. Then the first load writes nothing.
+    const first = addressId;
+    const ok = (await draw()) === true;
+    if (addressId === first) {
+      if (state.county) showCounty(state.county, ok);
+      replaceUrl();
+    }
     updateCite();
     cite.mount({ textEl: $("cite-text"), copyButton: $("cite-copy"), printButton: $("print"), statusEl: $("cite-status") });
   } catch (err) {
