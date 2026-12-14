@@ -38,9 +38,9 @@ test("every legacy code and name is listed", () => {
   const rows = [...config.matchAll(/"(\d{5})":\s*\("([^"]+)",\s*(\d{4})\)/g)];
   assert.equal(rows.length, 14, "legacy rows read from config.py");
   for (const [, code, name, last] of rows) {
-    assert.ok(text.includes(code), `missing code ${code}`);
-    assert.ok(text.includes(name), `missing ${name}`);
-    assert.ok(text.includes(last));
+    const esc = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const row = new RegExp(`<tr><th scope="row">${code}</th><td>${esc}</td><td class="num">${last}</td></tr>`);
+    assert.match(html, row, `row for ${code} ${name} ${last}`);
   }
 });
 

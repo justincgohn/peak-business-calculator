@@ -44,7 +44,7 @@ uv run pytest
 node --test 'site/tests/*.test.mjs'
 ```
 
-Node 20 or later is needed for the second command.
+Node 22 or later is needed for the second command.
 
 ## View the site
 

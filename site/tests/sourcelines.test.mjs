@@ -81,7 +81,6 @@ test("detail.js: every detail exhibit is given a source line", () => {
 test("landing.js: the ranked lists carry a source line", () => {
   const js = read("js/landing.js");
   assert.match(js, /h\("p", \{ class: "source-line", text: source \}\)/);
-  assert.match(js, /source/);
 });
 
 test("methodology.html: it has no exhibit blocks, and each static source line is exact", () => {

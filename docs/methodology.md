@@ -87,7 +87,7 @@ The map uses 3,144 counties, with Connecticut planning regions. A county exists 
 | Broomfield CO, 08014, from 2002 | Series starts in 2002, written "since 2002". |
 | Alaska splits from 2008 | 10 or more years gives a series. Fewer is not available. |
 
-A county needs 10 or more years or it is not available. 12 counties are not available: nine Connecticut planning regions and 02063, 02066 and 48033.
+A county needs 10 or more years or it is not available. 12 counties are not available: nine Connecticut planning regions and 02063, 02066 and 48033 (a county in Texas).
 
 Legacy codes are dropped. A legacy code seen after its last year fails the build, and so does any unknown code.
 
